@@ -5,6 +5,30 @@ resource "aws_dms_s3_endpoint" "dms_s3_endpoints" {
   endpoint_id                                 = each.value.endpoint_id
   endpoint_type                               = each.value.endpoint_type
   service_access_role_arn                     = each.value.service_access_role_arn
+  add_column_name                             = each.value.add_column_name
+  add_trailing_padding_character              = each.value.add_trailing_padding_character
+  bucket_folder                               = each.value.bucket_folder
+  canned_acl_for_objects                      = each.value.canned_acl_for_objects
+  cdc_inserts_and_updates                     = each.value.cdc_inserts_and_updates
+  cdc_inserts_only                            = each.value.cdc_inserts_only
+  cdc_max_batch_interval                      = each.value.cdc_max_batch_interval
+  cdc_min_file_size                           = each.value.cdc_min_file_size
+  cdc_path                                    = each.value.cdc_path
+  certificate_arn                             = each.value.certificate_arn
+  compression_type                            = each.value.compression_type
+  csv_delimiter                               = each.value.csv_delimiter
+  csv_no_sup_value                            = each.value.csv_no_sup_value
+  csv_null_value                              = each.value.csv_null_value
+  csv_row_delimiter                           = each.value.csv_row_delimiter
+  data_format                                 = each.value.data_format
+  data_page_size                              = each.value.data_page_size
+  date_partition_delimiter                    = each.value.date_partition_delimiter
+  date_partition_enabled                      = each.value.date_partition_enabled
+  date_partition_sequence                     = each.value.date_partition_sequence
+  date_partition_timezone                     = each.value.date_partition_timezone
+  detach_target_on_lob_lookup_failure_parquet = each.value.detach_target_on_lob_lookup_failure_parquet
+  dict_page_size_limit                        = each.value.dict_page_size_limit
+  enable_statistics                           = each.value.enable_statistics
   encoding_type                               = each.value.encoding_type
   encryption_mode                             = each.value.encryption_mode
   expected_bucket_owner                       = each.value.expected_bucket_owner
@@ -15,8 +39,8 @@ resource "aws_dms_s3_endpoint" "dms_s3_endpoints" {
   kms_key_arn                                 = each.value.kms_key_arn
   max_file_size                               = each.value.max_file_size
   parquet_timestamp_in_millisecond            = each.value.parquet_timestamp_in_millisecond
+  parquet_version                             = each.value.parquet_version
   preserve_transactions                       = each.value.preserve_transactions
-  enable_statistics                           = each.value.enable_statistics
   region                                      = each.value.region
   rfc_4180                                    = each.value.rfc_4180
   row_group_length                            = each.value.row_group_length
@@ -25,31 +49,15 @@ resource "aws_dms_s3_endpoint" "dms_s3_endpoints" {
   tags                                        = each.value.tags
   tags_all                                    = each.value.tags_all
   timestamp_column_name                       = each.value.timestamp_column_name
-  parquet_version                             = each.value.parquet_version
-  dict_page_size_limit                        = each.value.dict_page_size_limit
-  date_partition_timezone                     = each.value.date_partition_timezone
   use_csv_no_sup_value                        = each.value.use_csv_no_sup_value
-  add_column_name                             = each.value.add_column_name
-  add_trailing_padding_character              = each.value.add_trailing_padding_character
-  bucket_folder                               = each.value.bucket_folder
-  canned_acl_for_objects                      = each.value.canned_acl_for_objects
-  cdc_inserts_and_updates                     = each.value.cdc_inserts_and_updates
-  cdc_inserts_only                            = each.value.cdc_inserts_only
-  cdc_max_batch_interval                      = each.value.cdc_max_batch_interval
-  cdc_min_file_size                           = each.value.cdc_min_file_size
-  cdc_path                                    = each.value.cdc_path
-  detach_target_on_lob_lookup_failure_parquet = each.value.detach_target_on_lob_lookup_failure_parquet
-  certificate_arn                             = each.value.certificate_arn
-  csv_delimiter                               = each.value.csv_delimiter
-  csv_no_sup_value                            = each.value.csv_no_sup_value
-  csv_null_value                              = each.value.csv_null_value
-  csv_row_delimiter                           = each.value.csv_row_delimiter
-  data_format                                 = each.value.data_format
-  data_page_size                              = each.value.data_page_size
-  date_partition_delimiter                    = each.value.date_partition_delimiter
-  date_partition_enabled                      = each.value.date_partition_enabled
-  date_partition_sequence                     = each.value.date_partition_sequence
-  compression_type                            = each.value.compression_type
   use_task_start_time_for_full_load_timestamp = each.value.use_task_start_time_for_full_load_timestamp
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+    }
+  }
 }
 

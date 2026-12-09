@@ -53,6 +53,9 @@ Optional:
     - timestamp_column_name
     - use_csv_no_sup_value
     - use_task_start_time_for_full_load_timestamp
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
 EOT
 
   type = map(object({
@@ -60,6 +63,30 @@ EOT
     endpoint_id                                 = string
     endpoint_type                               = string
     service_access_role_arn                     = string
+    add_column_name                             = optional(bool)
+    add_trailing_padding_character              = optional(bool)
+    bucket_folder                               = optional(string)
+    canned_acl_for_objects                      = optional(string)
+    cdc_inserts_and_updates                     = optional(bool)
+    cdc_inserts_only                            = optional(bool)
+    cdc_max_batch_interval                      = optional(number)
+    cdc_min_file_size                           = optional(number)
+    cdc_path                                    = optional(string)
+    certificate_arn                             = optional(string)
+    compression_type                            = optional(string)
+    csv_delimiter                               = optional(string)
+    csv_no_sup_value                            = optional(string)
+    csv_null_value                              = optional(string)
+    csv_row_delimiter                           = optional(string)
+    data_format                                 = optional(string)
+    data_page_size                              = optional(number)
+    date_partition_delimiter                    = optional(string)
+    date_partition_enabled                      = optional(bool)
+    date_partition_sequence                     = optional(string)
+    date_partition_timezone                     = optional(string)
+    detach_target_on_lob_lookup_failure_parquet = optional(bool)
+    dict_page_size_limit                        = optional(number)
+    enable_statistics                           = optional(bool)
     encoding_type                               = optional(string)
     encryption_mode                             = optional(string)
     expected_bucket_owner                       = optional(string)
@@ -70,8 +97,8 @@ EOT
     kms_key_arn                                 = optional(string)
     max_file_size                               = optional(number)
     parquet_timestamp_in_millisecond            = optional(bool)
+    parquet_version                             = optional(string)
     preserve_transactions                       = optional(bool)
-    enable_statistics                           = optional(bool)
     region                                      = optional(string)
     rfc_4180                                    = optional(bool)
     row_group_length                            = optional(number)
@@ -80,32 +107,12 @@ EOT
     tags                                        = optional(map(string))
     tags_all                                    = optional(map(string))
     timestamp_column_name                       = optional(string)
-    parquet_version                             = optional(string)
-    dict_page_size_limit                        = optional(number)
-    date_partition_timezone                     = optional(string)
     use_csv_no_sup_value                        = optional(bool)
-    add_column_name                             = optional(bool)
-    add_trailing_padding_character              = optional(bool)
-    bucket_folder                               = optional(string)
-    canned_acl_for_objects                      = optional(string)
-    cdc_inserts_and_updates                     = optional(bool)
-    cdc_inserts_only                            = optional(bool)
-    cdc_max_batch_interval                      = optional(number)
-    cdc_min_file_size                           = optional(number)
-    cdc_path                                    = optional(string)
-    detach_target_on_lob_lookup_failure_parquet = optional(bool)
-    certificate_arn                             = optional(string)
-    csv_delimiter                               = optional(string)
-    csv_no_sup_value                            = optional(string)
-    csv_null_value                              = optional(string)
-    csv_row_delimiter                           = optional(string)
-    data_format                                 = optional(string)
-    data_page_size                              = optional(number)
-    date_partition_delimiter                    = optional(string)
-    date_partition_enabled                      = optional(bool)
-    date_partition_sequence                     = optional(string)
-    compression_type                            = optional(string)
     use_task_start_time_for_full_load_timestamp = optional(bool)
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([
@@ -142,6 +149,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.dms_s3_endpoints : (
+        v.encryption_mode == null || (contains(["SSE_KMS", "SSE_S3"], v.encryption_mode))
+      )
+    ])
+    error_message = "must be one of: \"SSE_KMS\", \"SSE_S3\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dms_s3_endpoints : (
         v.external_table_definition == null || (can(jsondecode(v.external_table_definition)))
       )
     ])
@@ -171,6 +186,6 @@ EOT
     ])
     error_message = "must be at least 0"
   }
-  # Note: 16 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 15 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
